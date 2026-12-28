@@ -18,6 +18,7 @@ from zamba.images.config import (  # noqa: E402
 )
 from zamba.images.data import absolute_bbox  # noqa: E402
 from zamba.images.dataset.dataset import crop_image, prepare_dataset  # noqa: E402
+from zamba.images.evaluate import ClassificationEvaluator  # noqa: E402
 from zamba.images.manager import (  # noqa: E402
     get_default_transforms,
     get_prediction_labels,
@@ -905,6 +906,23 @@ def test_results_to_megadetector_format(dataframe_result_csv_path):
     assert len(result.images) == 2
     assert len(result.images[0].detections) == 2
     assert len(result.images[1].detections) == 1
+
+
+def test_image_metrics_by_species():
+    labels = ["Cat", "Wild Dog", "Lion", "Zebra"]
+    y_true = np.eye(len(labels))[[0, 0, 1, 1, 2]]
+    # The largest logit wins even when all scores are negative or several are positive.
+    logits = np.array([[-1, -2, -3, -4], [1, 2, 0, 0], [4, 3, 0, 0], [0, 1, 0, 0], [0, 2, 1, 0]])
+
+    metrics = ClassificationEvaluator(labels).get_metrics(y_true, logits)
+
+    assert metrics["accuracy"] == pytest.approx(2 / 5)
+    assert metrics["accuracy_Wild Dog"] == pytest.approx(2 / 5)
+    assert metrics["precision_Wild Dog"] == pytest.approx(1 / 3)
+    assert metrics["recall_Wild Dog"] == pytest.approx(1 / 2)
+    assert metrics["f1_Wild Dog"] == pytest.approx(2 / 5)
+    assert metrics["recall_Lion"] == 0
+    assert metrics["precision_Zebra"] == 0  # absent from this split
 
 
 @pytest.mark.parametrize("extra_train_augmentations", [False, True])

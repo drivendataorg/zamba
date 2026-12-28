@@ -134,7 +134,9 @@ Use these metrics together:
 
 Prefer the model with good macro metrics when all classes are important. A high `val_accuracy` can hide failure on rare classes.
 
-After selecting one run, read its `test_metrics.json` once for the final check. These JSON files contain aggregate metrics, not per-class results. To diagnose individual classes, open the run in MLflow (`mlflow ui`) and inspect its test confusion-matrix artifact. Keep in mind that the current Zamba metrics are per detector crop, not necessarily per source image.
+Check individual species in `val_metrics.json` using the original label. For example, `val_recall_Wild Dog` is the fraction of validation crops labeled `Wild Dog` that the model classified correctly. Precision, recall, and F1 default to zero when their denominator is zero.
+
+After selecting one run, read its `test_metrics.json` once for the final check. Both files report per-species accuracy, precision, recall, and F1 alongside aggregate metrics. Test keys start with `test_`. To see which classes were confused, open the run in MLflow (`mlflow ui`) and inspect its test confusion-matrix artifact. Each detector crop counts separately, even when several come from the same image.
 
 ## 6. Compare SpeciesNet when necessary
 
