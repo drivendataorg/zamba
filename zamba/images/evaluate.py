@@ -23,7 +23,13 @@ class ClassificationEvaluator:
         self.num_classes = len(self.labels)
 
     def get_metrics(self, y_true, y_pred) -> Dict[str, float]:
-        return {**self.top_k_accuracy_data(y_true, y_pred), **self.overall_metrics(y_true, y_pred)}
+        # The per-species metrics use one binary column per class.
+        predictions = y_pred.argmax(axis=1, keepdims=True) == np.arange(self.num_classes)
+        return {
+            **self.top_k_accuracy_data(y_true, y_pred),
+            **self.overall_metrics(y_true, y_pred),
+            **self.species_score_metrics(y_true, predictions),
+        }
 
     def species_score_metrics(self, y_true, y_pred) -> Dict[str, float]:
         species_metrics = {}
